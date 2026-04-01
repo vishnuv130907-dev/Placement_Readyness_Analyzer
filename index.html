@@ -1,0 +1,854 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title> PLACEMENT READINESS ANALYSER</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+
+:root{
+  --bg:#07080f;
+  --bg2:#0d0f1c;
+  --bg3:#12152a;
+  --border:#1e2240;
+  --accent:#5b5fff;
+  --accent2:#00d4aa;
+  --accent3:#ff6b6b;
+  --text:#e8eaf6;
+  --muted:#6b7099;
+  --card:#0f1120;
+}
+
+html{scroll-behavior:smooth}
+
+body{
+  font-family:'Syne',sans-serif;
+  background:var(--bg);
+  color:var(--text);
+  min-height:100vh;
+  overflow-x:hidden;
+}
+
+/* BG grid */
+body::before{
+  content:'';
+  position:fixed;inset:0;
+  background-image:
+    linear-gradient(rgba(91,95,255,0.04) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(91,95,255,0.04) 1px,transparent 1px);
+  background-size:48px 48px;
+  pointer-events:none;z-index:0;
+}
+
+.wrap{max-width:860px;margin:0 auto;padding:0 24px;position:relative;z-index:1}
+
+/* HERO */
+.hero{
+  text-align:center;
+  padding:72px 0 48px;
+  animation:fadeUp .8s ease both;
+}
+
+.hero-badge{
+  display:inline-block;
+  font-family:'DM Mono',monospace;
+  font-size:.72rem;
+  letter-spacing:.18em;
+  color:var(--accent2);
+  border:1px solid rgba(0,212,170,.25);
+  background:rgba(0,212,170,.07);
+  border-radius:40px;
+  padding:6px 18px;
+  margin-bottom:20px;
+  text-transform:uppercase;
+}
+
+.hero h1{
+  font-size:clamp(2.4rem,6vw,4rem);
+  font-weight:800;
+  line-height:1.1;
+  letter-spacing:-.03em;
+  background:linear-gradient(135deg,#fff 0%,#a8aaff 50%,#00d4aa 100%);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+  margin-bottom:16px;
+}
+
+.hero p{
+  color:var(--muted);
+  font-size:1.05rem;
+  max-width:500px;
+  margin:0 auto;
+  line-height:1.7;
+}
+
+/* FORM CARD */
+.form-card{
+  background:var(--card);
+  border:1px solid var(--border);
+  border-radius:20px;
+  padding:40px;
+  margin-bottom:32px;
+  animation:fadeUp .8s ease .1s both;
+}
+
+.section-label{
+  font-size:.7rem;
+  font-weight:700;
+  letter-spacing:.2em;
+  text-transform:uppercase;
+  color:var(--accent);
+  margin-bottom:20px;
+  display:flex;align-items:center;gap:10px;
+}
+.section-label::after{
+  content:'';flex:1;height:1px;
+  background:linear-gradient(90deg,var(--border),transparent);
+}
+
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-bottom:24px}
+.grid-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:18px;margin-bottom:24px}
+
+@media(max-width:600px){
+  .grid-2,.grid-3{grid-template-columns:1fr}
+  .form-card{padding:24px}
+}
+
+.field{display:flex;flex-direction:column;gap:8px}
+
+label{
+  font-size:.8rem;
+  font-weight:600;
+  color:var(--muted);
+  letter-spacing:.05em;
+  text-transform:uppercase;
+}
+
+input[type=number],input[type=text],select{
+  background:var(--bg2);
+  border:1px solid var(--border);
+  border-radius:10px;
+  padding:12px 16px;
+  color:var(--text);
+  font-family:'Syne',sans-serif;
+  font-size:.95rem;
+  outline:none;
+  transition:border-color .2s,box-shadow .2s;
+  width:100%;
+  -webkit-appearance:none;
+}
+
+input:focus,select:focus{
+  border-color:var(--accent);
+  box-shadow:0 0 0 3px rgba(91,95,255,.15);
+}
+
+select option{background:#1a1d35;color:var(--text)}
+
+/* Range slider */
+.slider-wrap{display:flex;flex-direction:column;gap:8px}
+.slider-row{display:flex;align-items:center;gap:12px}
+
+input[type=range]{
+  -webkit-appearance:none;
+  flex:1;height:4px;
+  background:var(--border);
+  border-radius:4px;outline:none;cursor:pointer;
+}
+input[type=range]::-webkit-slider-thumb{
+  -webkit-appearance:none;
+  width:18px;height:18px;
+  border-radius:50%;
+  background:var(--accent);
+  border:2px solid var(--bg);
+  transition:transform .15s;
+}
+input[type=range]::-webkit-slider-thumb:hover{transform:scale(1.2)}
+
+.slider-val{
+  font-family:'DM Mono',monospace;
+  font-size:.85rem;
+  color:var(--accent2);
+  min-width:42px;
+  text-align:right;
+}
+
+/* Checkbox chips */
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip input{display:none}
+.chip label{
+  padding:7px 16px;
+  border-radius:40px;
+  border:1px solid var(--border);
+  background:var(--bg2);
+  font-size:.82rem;
+  font-weight:600;
+  cursor:pointer;
+  transition:all .2s;
+  text-transform:none;
+  letter-spacing:0;
+  color:var(--muted);
+}
+.chip input:checked+label{
+  border-color:var(--accent);
+  background:rgba(91,95,255,.15);
+  color:var(--text);
+}
+.chip label:hover{border-color:var(--accent);color:var(--text)}
+
+/* SUBMIT BTN */
+.btn-analyse{
+  width:100%;
+  padding:18px;
+  background:linear-gradient(135deg,var(--accent),#ab2323);
+  border:none;border-radius:14px;
+  color:#fff;
+  font-family:'Syne',sans-serif;
+  font-size:1.1rem;font-weight:800;
+  letter-spacing:.05em;
+  cursor:pointer;
+  transition:transform .2s,box-shadow .2s;
+  margin-top:8px;
+  position:relative;overflow:hidden;
+}
+.btn-analyse::before{
+  content:'';position:absolute;inset:0;
+  background:linear-gradient(135deg,rgba(255,255,255,.1),transparent);
+  opacity:0;transition:opacity .2s;
+}
+.btn-analyse:hover{transform:translateY(-2px);box-shadow:0 12px 40px rgba(91,95,255,.4)}
+.btn-analyse:hover::before{opacity:1}
+.btn-analyse:active{transform:translateY(0)}
+
+/* RESULTS */
+#results{display:none;animation:fadeUp .6s ease both}
+
+.score-hero{
+  background:var(--card);
+  border:1px solid var(--border);
+  border-radius:20px;
+  padding:48px 32px;
+  text-align:center;
+  margin-bottom:24px;
+  position:relative;overflow:hidden;
+}
+.score-hero::before{
+  content:'';position:absolute;
+  top:-80px;left:50%;transform:translateX(-50%);
+  width:400px;height:400px;
+  border-radius:50%;
+  background:radial-gradient(circle,rgba(91,95,255,.12),transparent 70%);
+  pointer-events:none;
+}
+
+.score-ring{
+  width:160px;height:160px;
+  margin:0 auto 20px;
+  position:relative;
+}
+.score-ring svg{transform:rotate(-90deg)}
+.score-ring-bg{fill:none;stroke:var(--border);stroke-width:8}
+.score-ring-fill{
+  fill:none;stroke-width:8;stroke-linecap:round;
+  stroke-dasharray:408;
+  stroke-dashoffset:408;
+  transition:stroke-dashoffset 1.5s cubic-bezier(.4,0,.2,1);
+}
+.score-ring-text{
+  position:absolute;inset:0;
+  display:flex;flex-direction:column;
+  align-items:center;justify-content:center;
+}
+.score-num{
+  font-family:'DM Mono',monospace;
+  font-size:2.8rem;font-weight:500;
+  line-height:1;
+}
+.score-outof{font-size:.8rem;color:var(--muted)}
+
+.grade-badge{
+  display:inline-block;
+  font-size:1rem;font-weight:700;
+  padding:8px 28px;
+  border-radius:40px;
+  margin-bottom:12px;
+  letter-spacing:.1em;
+}
+.score-title{font-size:1.5rem;font-weight:700;margin-bottom:4px}
+.score-sub{color:var(--muted);font-size:.9rem}
+
+/* result panels */
+.panels{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px}
+@media(max-width:600px){.panels{grid-template-columns:1fr}}
+
+.panel{
+  background:var(--card);
+  border:1px solid var(--border);
+  border-radius:16px;
+  padding:24px;
+}
+.panel-title{
+  font-size:.72rem;font-weight:700;
+  letter-spacing:.18em;text-transform:uppercase;
+  color:var(--accent);margin-bottom:16px;
+  display:flex;align-items:center;gap:8px;
+}
+
+/* Company tiers */
+.tier-row{margin-bottom:14px}
+.tier-name{font-size:.75rem;color:var(--muted);margin-bottom:6px;font-weight:600}
+.tier-pills{display:flex;flex-wrap:wrap;gap:6px}
+.tier-pill{
+  font-size:.78rem;font-weight:600;
+  padding:4px 12px;border-radius:20px;
+}
+.t-s{background:rgba(255,215,0,.1);color:#ffd700;border:1px solid rgba(255,215,0,.3)}
+.t-a{background:rgba(0,212,170,.1);color:#00d4aa;border:1px solid rgba(0,212,170,.3)}
+.t-b{background:rgba(91,95,255,.1);color:#8b8fff;border:1px solid rgba(91,95,255,.3)}
+.t-c{background:rgba(255,107,107,.1);color:#ff9090;border:1px solid rgba(255,107,107,.3)}
+
+/* Skill bars */
+.skill-bar-wrap{margin-bottom:12px}
+.skill-bar-label{
+  display:flex;justify-content:space-between;
+  font-size:.82rem;margin-bottom:6px;
+  color:var(--text);font-weight:600;
+}
+.skill-bar-track{
+  height:6px;background:var(--border);border-radius:4px;overflow:hidden;
+}
+.skill-bar-fill{
+  height:100%;border-radius:4px;
+  transition:width 1.2s cubic-bezier(.4,0,.2,1);
+  width:0%;
+}
+
+/* AI Feedback */
+.ai-panel{
+  background:var(--card);
+  border:1px solid var(--border);
+  border-radius:16px;
+  padding:28px;
+  margin-bottom:24px;
+}
+.ai-header{
+  display:flex;align-items:center;gap:12px;
+  margin-bottom:20px;
+}
+.ai-dot{
+  width:8px;height:8px;border-radius:50%;
+  background:var(--accent2);
+  box-shadow:0 0 8px var(--accent2);
+  animation:pulse 1.5s ease infinite;
+}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.3}}
+.ai-dot.done{animation:none;background:var(--accent2)}
+
+.ai-title{font-size:.72rem;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:var(--accent2)}
+
+#ai-output{
+  font-family:'DM Mono',monospace;
+  font-size:.85rem;line-height:1.9;
+  color:#b0b8d8;
+  white-space:pre-wrap;
+  min-height:80px;
+}
+
+.cursor{
+  display:inline-block;width:2px;height:1em;
+  background:var(--accent2);
+  vertical-align:text-bottom;
+  animation:blink .7s step-end infinite;
+}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:0}}
+
+/* grade colors */
+.grade-S{background:rgba(255,215,0,.15);color:#ffd700;border:1px solid rgba(255,215,0,.4)}
+.grade-A{background:rgba(0,212,170,.15);color:#00d4aa;border:1px solid rgba(0,212,170,.4)}
+.grade-B{background:rgba(91,95,255,.15);color:#8b8fff;border:1px solid rgba(91,95,255,.4)}
+.grade-C{background:rgba(255,159,67,.15);color:#ffb347;border:1px solid rgba(255,159,67,.4)}
+.grade-D{background:rgba(255,107,107,.15);color:#ff6b6b;border:1px solid rgba(255,107,107,.4)}
+
+.ring-S{stroke:#ffd700}
+.ring-A{stroke:#00d4aa}
+.ring-B{stroke:#8b8fff}
+.ring-C{stroke:#ffb347}
+.ring-D{stroke:#ff6b6b}
+
+@keyframes fadeUp{
+  from{opacity:0;transform:translateY(24px)}
+  to{opacity:1;transform:translateY(0)}
+}
+
+.divider{
+  height:1px;
+  background:linear-gradient(90deg,transparent,var(--border),transparent);
+  margin:28px 0;
+}
+
+.footer{
+  text-align:center;padding:32px 0 48px;
+  color:var(--muted);font-size:.82rem;
+}
+</style>
+</head>
+<body>
+
+<div class="wrap">
+
+  <!-- HERO -->
+  <div class="hero">
+    <div class="hero-badge">AI-Powered · Real-time Analysis</div>
+    <h1>PLACEMENT READINESS<br>ANALYSER</h1>
+    <p>Fill in your profile and get an instant AI-powered analysis of your placement readiness — with skill gaps, company matches & a personal action plan.</p>
+  </div>
+
+  <!-- FORM -->
+  <div class="form-card">
+
+    <!-- Academic -->
+    <div class="section-label">📚 Academic Profile</div>
+    <div class="grid-2">
+      <div class="field">
+        <label>CGPA</label>
+        <div class="slider-wrap">
+          <div class="slider-row">
+            <input type="range" id="cgpa" min="0" max="10" step="0.1" value="7.0" oninput="document.getElementById('cgpa-val').textContent=parseFloat(this.value).toFixed(1)">
+            <span class="slider-val" id="cgpa-val">7.0</span>
+          </div>
+        </div>
+      </div>
+      <div class="field">
+        <label>Active Backlogs</label>
+        <input type="number" id="backlogs" min="0" max="20" value="0" placeholder="0">
+      </div>
+      <div class="field">
+        <label>Branch</label>
+        <select id="branch">
+          <option>IT</option><option>CSE</option><option>ECE</option>
+          <option>EEE</option><option>Mechanical</option><option>Civil</option><option>Other</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Current Year</label>
+        <select id="year">
+          <option>2nd Year</option><option>3rd Year</option><option selected>Final Year</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- Technical -->
+    <div class="section-label">💻 Technical Skills</div>
+    <div class="grid-2">
+      <div class="field">
+        <label>DSA Level</label>
+        <select id="dsa">
+          <option>None</option><option>Beginner</option><option selected>Intermediate</option><option>Advanced</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>LeetCode Solved</label>
+        <input type="number" id="leetcode" min="0" max="2000" value="0" placeholder="0">
+      </div>
+    </div>
+    <div class="field" style="margin-bottom:24px">
+      <label>Programming Languages</label>
+      <div class="chips">
+        <div class="chip"><input type="checkbox" id="l-py" checked><label for="l-py">Python</label></div>
+        <div class="chip"><input type="checkbox" id="l-java"><label for="l-java">Java</label></div>
+        <div class="chip"><input type="checkbox" id="l-cpp"><label for="l-cpp">C++</label></div>
+        <div class="chip"><input type="checkbox" id="l-c"><label for="l-c">C</label></div>
+        <div class="chip"><input type="checkbox" id="l-js"><label for="l-js">JavaScript</label></div>
+        <div class="chip"><input type="checkbox" id="l-go"><label for="l-go">Go</label></div>
+      </div>
+    </div>
+    <div class="field" style="margin-bottom:8px">
+      <label>Frameworks & Tools</label>
+      <div class="chips">
+        <div class="chip"><input type="checkbox" id="f-react"><label for="f-react">React</label></div>
+        <div class="chip"><input type="checkbox" id="f-node"><label for="f-node">Node.js</label></div>
+        <div class="chip"><input type="checkbox" id="f-django"><label for="f-django">Django</label></div>
+        <div class="chip"><input type="checkbox" id="f-flask"><label for="f-flask">Flask</label></div>
+        <div class="chip"><input type="checkbox" id="f-tf"><label for="f-tf">TensorFlow</label></div>
+        <div class="chip"><input type="checkbox" id="f-docker"><label for="f-docker">Docker</label></div>
+        <div class="chip"><input type="checkbox" id="f-aws"><label for="f-aws">AWS</label></div>
+      </div>
+    </div>
+
+    <div class="divider"></div>
+
+    <!-- Experience -->
+    <div class="section-label">🚀 Projects & Experience</div>
+    <div class="grid-3">
+      <div class="field">
+        <label>Projects</label>
+        <input type="number" id="projects" min="0" max="20" value="1">
+      </div>
+      <div class="field">
+        <label>Internships</label>
+        <input type="number" id="internships" min="0" max="10" value="0">
+      </div>
+      <div class="field">
+        <label>Hackathons</label>
+        <input type="number" id="hackathons" min="0" max="20" value="0">
+      </div>
+    </div>
+    <div class="field" style="margin-bottom:24px">
+      <label>GitHub Activity</label>
+      <select id="github">
+        <option>Not active</option>
+        <option>Yes — a few repos</option>
+        <option>Yes — regularly active</option>
+      </select>
+    </div>
+
+    <!-- Soft Skills -->
+    <div class="section-label">🏆 Skills & Certifications</div>
+    <div class="grid-2">
+      <div class="field">
+        <label>Communication (1–10)</label>
+        <div class="slider-wrap">
+          <div class="slider-row">
+            <input type="range" id="comm" min="1" max="10" value="5" oninput="document.getElementById('comm-val').textContent=this.value">
+            <span class="slider-val" id="comm-val">5</span>
+          </div>
+        </div>
+      </div>
+      <div class="field">
+        <label>Aptitude Score (%)</label>
+        <div class="slider-wrap">
+          <div class="slider-row">
+            <input type="range" id="aptitude" min="0" max="100" value="50" oninput="document.getElementById('apt-val').textContent=this.value+'%'">
+            <span class="slider-val" id="apt-val">50%</span>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="field" style="margin-bottom:24px">
+      <label>Certifications</label>
+      <div class="chips">
+        <div class="chip"><input type="checkbox" id="c-aws"><label for="c-aws">AWS</label></div>
+        <div class="chip"><input type="checkbox" id="c-gcp"><label for="c-gcp">Google Cloud</label></div>
+        <div class="chip"><input type="checkbox" id="c-py"><label for="c-py">Python (HackerRank)</label></div>
+        <div class="chip"><input type="checkbox" id="c-ds"><label for="c-ds">Data Science</label></div>
+        <div class="chip"><input type="checkbox" id="c-sec"><label for="c-sec">Cybersecurity</label></div>
+      </div>
+    </div>
+    <div class="field" style="margin-bottom:8px">
+      <label>Resume Status</label>
+      <select id="resume">
+        <option>No resume yet</option>
+        <option>Basic resume</option>
+        <option>Well-structured resume</option>
+        <option>ATS-optimized resume</option>
+      </select>
+    </div>
+
+    <div class="divider"></div>
+
+    <button class="btn-analyse" onclick="analyse()">⚡ Analyse My Placement Readiness</button>
+  </div>
+
+  <!-- RESULTS -->
+  <div id="results">
+
+    <!-- Score Ring -->
+    <div class="score-hero">
+      <div class="score-ring">
+        <svg width="160" height="160" viewBox="0 0 160 160">
+          <circle class="score-ring-bg" cx="80" cy="80" r="65"/>
+          <circle id="ring-fill" class="score-ring-fill" cx="80" cy="80" r="65"/>
+        </svg>
+        <div class="score-ring-text">
+          <div class="score-num" id="score-num">0</div>
+          <div class="score-outof">/100</div>
+        </div>
+      </div>
+      <div id="grade-badge" class="grade-badge">Grade —</div>
+      <div id="score-title" class="score-title">Analysing...</div>
+      <div id="score-sub" class="score-sub"></div>
+    </div>
+
+    <!-- Company + Skills panels -->
+    <div class="panels">
+      <div class="panel">
+        <div class="panel-title">🏢 Company Tier Match</div>
+        <div id="company-tiers"></div>
+      </div>
+      <div class="panel">
+        <div class="panel-title">📊 Skill Radar</div>
+        <div id="skill-bars"></div>
+      </div>
+    </div>
+
+    <!-- AI Feedback -->
+    <div class="ai-panel">
+      <div class="ai-header">
+        <div class="ai-dot" id="ai-dot"></div>
+        <div class="ai-title">AI-Powered Analysis — Claude</div>
+      </div>
+      <div id="ai-output"></div>
+    </div>
+
+  </div>
+
+  <div class="footer">Built with Claude AI · Placement Readiness Analyser · BTech IT Mini Project</div>
+</div>
+
+<script>
+function getChecked(ids){ return ids.filter(id=>document.getElementById(id)?.checked) }
+
+function calcScore(d){
+  let s=0;
+  if(d.cgpa>=9)s+=20;else if(d.cgpa>=8)s+=17;else if(d.cgpa>=7)s+=13;else if(d.cgpa>=6)s+=8;else s+=3;
+  s-=d.backlogs*3;
+  const dsaM={None:0,Beginner:5,Intermediate:13,Advanced:20};
+  s+=dsaM[d.dsa]||0;
+  if(d.leetcode>=300)s+=10;else if(d.leetcode>=150)s+=7;else if(d.leetcode>=50)s+=4;else if(d.leetcode>0)s+=2;
+  s+=Math.min(d.langs*2,5);
+  s+=Math.min(d.projects*3,10);
+  s+=Math.min(d.internships*5,10);
+  const ghM={'Not active':0,'Yes — a few repos':2,'Yes — regularly active':5};
+  s+=ghM[d.github]||0;
+  s+=Math.min(d.hackathons*2,5);
+  s+=Math.min(d.certs*2,5);
+  s+=Math.round(d.comm/2);
+  s+=Math.round(d.aptitude/20);
+  return Math.max(0,Math.min(100,s));
+}
+
+function getGrade(s){
+  if(s>=90)return['S','🏆 Placement Champion','You are in the top tier. FAANG awaits!'];
+  if(s>=75)return['A','✅ Highly Ready','Strong profile — target top product companies.'];
+  if(s>=60)return['B','🔥 Almost Ready','A few more months and you will be unstoppable.'];
+  if(s>=45)return['C','⚡ Partially Ready','Good base — fill the gaps and level up fast.'];
+  return['D','📚 Needs Preparation','Start today — consistent effort will get you there.'];
+}
+
+function getCompanies(score,cgpa,backlogs,dsa,internships){
+  const tiers=[];
+  if(score>=80&&cgpa>=8.5&&dsa==='Advanced'&&backlogs===0)
+    tiers.push({cls:'t-s',name:'S — FAANG / Dream',cos:['Google','Meta','Microsoft','Amazon']});
+  if(score>=65&&cgpa>=7.0&&backlogs===0)
+    tiers.push({cls:'t-a',name:'A — Top Product',cos:['Flipkart','Razorpay','PhonePe','Swiggy','Ola']});
+  if(score>=50&&cgpa>=6.5)
+    tiers.push({cls:'t-b',name:'B — Mid Product',cos:['Zoho','Freshworks','MakeMyTrip','Capgemini']});
+  if(score>=30)
+    tiers.push({cls:'t-c',name:'C — Mass Recruiter',cos:['TCS','Infosys','Wipro','HCL','Cognizant']});
+  return tiers;
+}
+
+function getSkillBars(d){
+  const circumference=408;
+  const pct=(v,max)=>Math.round(v/max*100);
+  return[
+    {label:'Academic',pct:pct(Math.max(0,d.cgpa-d.backlogs*0.5),10)*10/10,color:'#5b5fff'},
+    {label:'DSA & Coding',pct:{None:0,Beginner:25,Intermediate:65,Advanced:100}[d.dsa],color:'#00d4aa'},
+    {label:'Projects & Exp',pct:Math.min(pct(d.projects*25+d.internships*35+d.hackathons*10,100),100),color:'#ff9f43'},
+    {label:'Communication',pct:d.comm*10,color:'#ff6b6b'},
+    {label:'Aptitude',pct:d.aptitude,color:'#a78bfa'},
+  ];
+}
+
+async function analyse(){
+  const cgpa=parseFloat(document.getElementById('cgpa').value);
+  const backlogs=parseInt(document.getElementById('backlogs').value)||0;
+  const branch=document.getElementById('branch').value;
+  const year=document.getElementById('year').value;
+  const dsa=document.getElementById('dsa').value;
+  const leetcode=parseInt(document.getElementById('leetcode').value)||0;
+  const projects=parseInt(document.getElementById('projects').value)||0;
+  const internships=parseInt(document.getElementById('internships').value)||0;
+  const hackathons=parseInt(document.getElementById('hackathons').value)||0;
+  const github=document.getElementById('github').value;
+  const comm=parseInt(document.getElementById('comm').value);
+  const aptitude=parseInt(document.getElementById('aptitude').value);
+  const resume=document.getElementById('resume').value;
+
+  const langIds=['l-py','l-java','l-cpp','l-c','l-js','l-go'];
+  const langNames=['Python','Java','C++','C','JavaScript','Go'];
+  const langs=langNames.filter((_,i)=>document.getElementById(langIds[i])?.checked);
+
+  const fwIds=['f-react','f-node','f-django','f-flask','f-tf','f-docker','f-aws'];
+  const fwNames=['React','Node.js','Django','Flask','TensorFlow','Docker','AWS'];
+  const frameworks=fwNames.filter((_,i)=>document.getElementById(fwIds[i])?.checked);
+
+  const certIds=['c-aws','c-gcp','c-py','c-ds','c-sec'];
+  const certNames=['AWS','Google Cloud','Python HackerRank','Data Science','Cybersecurity'];
+  const certs=certNames.filter((_,i)=>document.getElementById(certIds[i])?.checked);
+
+  const d={cgpa,backlogs,branch,year,dsa,leetcode,projects,internships,hackathons,github,comm,aptitude,resume,langs:langs.length,certs:certs.length};
+
+  const score=calcScore(d);
+  const[grade,title,sub]=getGrade(score);
+
+  // show results
+  const resDiv=document.getElementById('results');
+  resDiv.style.display='block';
+  resDiv.scrollIntoView({behavior:'smooth',block:'start'});
+
+  // animate score
+  let cur=0;
+  const scoreEl=document.getElementById('score-num');
+  const ringEl=document.getElementById('ring-fill');
+  const circumference=408;
+  const interval=setInterval(()=>{
+    cur=Math.min(cur+2,score);
+    scoreEl.textContent=cur;
+    ringEl.style.strokeDashoffset=circumference-(circumference*cur/100);
+    if(cur>=score)clearInterval(interval);
+  },18);
+
+  ringEl.className='score-ring-fill ring-'+grade;
+
+  document.getElementById('grade-badge').className='grade-badge grade-'+grade;
+  document.getElementById('grade-badge').textContent='Grade '+grade;
+  document.getElementById('score-title').textContent=title;
+  document.getElementById('score-sub').textContent=sub;
+
+  // company tiers
+  const tiers=getCompanies(score,cgpa,backlogs,dsa,internships);
+  const tiersEl=document.getElementById('company-tiers');
+  if(tiers.length===0){
+    tiersEl.innerHTML='<div style="color:var(--muted);font-size:.85rem">Focus on improving your score to unlock company matches.</div>';
+  } else {
+    tiersEl.innerHTML=tiers.map(t=>`
+      <div class="tier-row">
+        <div class="tier-name">${t.name}</div>
+        <div class="tier-pills">${t.cos.map(c=>`<span class="tier-pill ${t.cls}">${c}</span>`).join('')}</div>
+      </div>`).join('');
+  }
+
+  // skill bars
+  const bars=getSkillBars(d);
+  document.getElementById('skill-bars').innerHTML=bars.map(b=>`
+    <div class="skill-bar-wrap">
+      <div class="skill-bar-label"><span>${b.label}</span><span style="color:var(--muted)">${b.pct}%</span></div>
+      <div class="skill-bar-track"><div class="skill-bar-fill" style="background:${b.color}" data-w="${b.pct}"></div></div>
+    </div>`).join('');
+
+  setTimeout(()=>{
+    document.querySelectorAll('.skill-bar-fill').forEach(el=>{
+      el.style.width=el.dataset.w+'%';
+    });
+  },300);
+
+  // AI Feedback via Anthropic API
+  const aiOut=document.getElementById('ai-output');
+  const aiDot=document.getElementById('ai-dot');
+  aiOut.innerHTML='<span style="color:var(--muted)">Generating your personalized analysis...</span>';
+
+  const prompt=`You are an expert placement counsellor for Indian engineering colleges. Analyse this BTech ${branch} student's placement readiness and give brutally honest, actionable feedback.
+
+Student Profile:
+- Year: ${year} | CGPA: ${cgpa} | Backlogs: ${backlogs}
+- DSA Level: ${dsa} | LeetCode Solved: ${leetcode}
+- Languages: ${langs.join(', ')||'None'} | Frameworks: ${frameworks.join(', ')||'None'}
+- Projects: ${projects} | Internships: ${internships} | Hackathons: ${hackathons}
+- GitHub: ${github} | Certifications: ${certs.join(', ')||'None'}
+- Communication: ${comm}/10 | Aptitude: ${aptitude}% | Resume: ${resume}
+- Placement Readiness Score: ${score}/100 | Grade: ${grade}
+
+Give your response in exactly these 3 sections:
+
+🔍 SKILL GAP ANALYSIS
+(Top 3-4 specific gaps with brief explanation)
+
+💡 PERSONALIZED IMPROVEMENT TIPS
+(5 concrete, actionable steps with specific resources and timelines)
+
+⚡ FINAL VERDICT
+(2-3 motivating but honest sentences with the single biggest priority action)
+
+Keep it energetic, honest and specific to Indian campus placements.`;
+
+  try{
+    const res=await fetch('https://api.anthropic.com/v1/messages',{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({
+        model:'claude-sonnet-4-20250514',
+        max_tokens:1000,
+        stream:true,
+        messages:[{role:'user',content:prompt}]
+      })
+    });
+
+    if(!res.ok){
+      // fallback static feedback
+      showFallback(score,grade,dsa,cgpa,backlogs,projects,internships,leetcode,aiOut,aiDot);
+      return;
+    }
+
+    const reader=res.body.getReader();
+    const decoder=new TextDecoder();
+    let full='';
+    aiOut.innerHTML='<span id="stream-text"></span><span class="cursor"></span>';
+    const streamEl=document.getElementById('stream-text');
+
+    while(true){
+      const{done,value}=await reader.read();
+      if(done)break;
+      const chunk=decoder.decode(value);
+      const lines=chunk.split('\n');
+      for(const line of lines){
+        if(line.startsWith('data: ')){
+          const data=line.slice(6);
+          if(data==='[DONE]')continue;
+          try{
+            const json=JSON.parse(data);
+            if(json.type==='content_block_delta'&&json.delta?.text){
+              full+=json.delta.text;
+              streamEl.textContent=full;
+            }
+          }catch{}
+        }
+      }
+    }
+    aiOut.innerHTML=`<span>${full}</span>`;
+    aiDot.classList.add('done');
+
+  }catch(e){
+    showFallback(score,grade,dsa,cgpa,backlogs,projects,internships,leetcode,aiOut,aiDot);
+  }
+}
+
+function showFallback(score,grade,dsa,cgpa,backlogs,projects,internships,leetcode,aiOut,aiDot){
+  const gaps=[];
+  if(dsa==='None'||dsa==='Beginner')gaps.push('• DSA is weak — most product companies filter here first. Start LeetCode Easy problems daily.');
+  if(leetcode<100)gaps.push(`• Only ${leetcode} LeetCode problems solved — target minimum 150 before placement season.`);
+  if(cgpa<7)gaps.push('• CGPA below 7.0 — many companies have 7.0 as cutoff. Focus on academics this semester.');
+  if(backlogs>0)gaps.push(`• ${backlogs} active backlog(s) — clear these immediately, they disqualify you from most companies.`);
+  if(projects<2)gaps.push('• Less than 2 projects — build at least 2 strong projects with GitHub repos.');
+  if(internships===0)gaps.push('• No internship experience — apply for virtual internships on Internshala or LinkedIn.');
+  if(gaps.length===0)gaps.push('• Profile is strong overall — focus on interview preparation and mock rounds now.');
+
+  const tips=[
+    '1. Solve 2 LeetCode Easy + 1 Medium daily — target 150 problems in 60 days.',
+    '2. Build 1 full-stack or ML project this month and deploy it on GitHub.',
+    '3. Practice aptitude on IndiaBix or PrepInsta — 30 min daily is enough.',
+    '4. Start mock interviews on Pramp or with peers — communication matters.',
+    '5. Apply for off-campus roles on LinkedIn and company career pages NOW.'
+  ];
+
+  const verdict=score>=75
+    ?'You have a strong profile and are placement-ready. Focus on DSA and mock interviews to crack your dream company.'
+    :score>=50
+    ?'You are on the right track but need to plug a few gaps fast. Prioritize DSA and projects in the next 30 days.'
+    :'Your fundamentals need work but you have enough time to turn this around. Start with DSA — it is the gateway to every placement.';
+
+  const text=`🔍 SKILL GAP ANALYSIS\n${gaps.join('\n')}\n\n💡 PERSONALIZED IMPROVEMENT TIPS\n${tips.join('\n')}\n\n⚡ FINAL VERDICT\n${verdict}`;
+
+  let i=0;
+  aiOut.innerHTML='<span id="stream-text"></span><span class="cursor"></span>';
+  const streamEl=document.getElementById('stream-text');
+  const t=setInterval(()=>{
+    i=Math.min(i+3,text.length);
+    streamEl.textContent=text.slice(0,i);
+    if(i>=text.length){clearInterval(t);aiOut.innerHTML=`<span>${text}</span>`;aiDot.classList.add('done');}
+  },18);
+}
+</script>
+</body>
+</html>
